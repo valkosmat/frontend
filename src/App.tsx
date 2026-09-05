@@ -1,7 +1,77 @@
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthPage } from './pages/AuthPage';
+import { VideosPage } from './pages/VideosPage';
+import { UploadPage } from './pages/UploadPage';
+import { ClipsPage } from './pages/ClipsPage';
+import { useEffect, useState } from 'react';
+import { apiClient } from './api/axios';
+
+function PrivateLayout() {
+    const [authed, setAuthed] = useState(false);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            setAuthed(true);
+        }
+        setLoading(false);
+    }, []);
+
+    if (loading) return <div style={{ textAlign: 'center', padding: '50px' }}>Загрузка...</div>;
+    if (!authed) return <Navigate to="/login" replace />;
+
+    return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <header style={{ background: '#f8f9fa', borderBottom: '1px solid #dee2e6', padding: '12px 24px' }}>
+                <nav style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', gap: '16px' }}>
+                    <span style={{ fontWeight: 'bold', color: '#007bff', cursor: 'pointer' }} onClick={() => window.location.href = '/videos'}>Padel AI</span>
+                    <a href="/videos" style={{ textDecoration: 'none', color: '#333' }}>Мои видео</a>
+                    <a href="/upload" style={{ textDecoration: 'none', color: '#333' }}>Загрузить</a>
+                    <div style={{ marginLeft: 'auto' }}>
+                        <button onClick={() => { localStorage.removeItem('token'); delete apiClient.defaults.headers.common['Authorization']; window.location.href = '/login'; }} style={{ padding: '6px 12px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Выйти</button>
+                    </div>
+                </nav>
+            </header>
+            <main style={{ flex: 1, padding: '24px' }}>
+                <Outlet />
+            </main>
+        </div>
+    );
+}
+
+function PublicLayout() {
+    return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <header style={{ background: '#f8f9fa', borderBottom: '1px solid #dee2e6', padding: '12px 24px' }}>
+                <span style={{ fontWeight: 'bold', color: '#007bff' }}>Padel AI</span>
+            </header>
+            <main style={{ flex: 1, padding: '24px' }}>
+                <Outlet />
+            </main>
+        </div>
+    );
+}
 
 function App() {
-  return <AuthPage />;
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route element={<PublicLayout />}>
+                    <Route path="/login" element={<AuthPage />} />
+                    <Route path="/register" element={<AuthPage />} />
+                </Route>
+                <Route element={<PrivateLayout />}>
+                    <Route path="/videos" element={<VideosPage />} />
+                    <Route path="/upload" element={<UploadPage />} />
+                    <Route path="/videos/:videoId/clips" element={<ClipsPage />} />
+                </Route>
+                <Route path="/" element={<Navigate to="/videos" replace />} />
+                <Route path="*" element={<Navigate to="/videos" replace />} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;

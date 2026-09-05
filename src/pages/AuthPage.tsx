@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { apiClient } from '../api/axios';
 
 export const AuthPage: React.FC = () => {
-    const [isLogin, setIsLogin] = useState(true);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [isLogin, setIsLogin] = useState(location.pathname === '/login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [firstName, setFirstName] = useState('');
@@ -13,7 +16,6 @@ export const AuthPage: React.FC = () => {
         e.preventDefault();
         setError('');
 
-        // Выбираем эндпоинт в зависимости от режима (регистрация или вход)
         const endpoint = isLogin ? '/api/v1/login' : '/api/v1/register';
 
         try {
@@ -21,14 +23,13 @@ export const AuthPage: React.FC = () => {
                 ? { email, password }
                 : { email, password, first_name: firstName, last_name: lastName });
 
-            // Если бэкенд возвращает JWT-токен при успехе
             if (response.data.token) {
                 localStorage.setItem('token', response.data.token);
-                alert(isLogin ? 'Успешный вход!' : 'Успешная регистрация!');
-                // Здесь можно перенаправить пользователя на главную страницу
+                apiClient.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+                navigate('/videos', { replace: true });
             }
         } catch (err: any) {
-            setError(err.response?.data?.message || 'Произошла ошибка при запросе');
+            setError(err.response?.data?.error || 'Произошла ошибка при запросе');
         }
     };
 
@@ -83,10 +84,13 @@ export const AuthPage: React.FC = () => {
             <p style={{ marginTop: '15px', textAlign: 'center' }}>
                 {isLogin ? 'Нет аккаунта?' : 'Уже есть аккаунт?'}{' '}
                 <span
-                    onClick={() => setIsLogin(!isLogin)}
+                    onClick={() => {
+                        setIsLogin(!isLogin);
+                        navigate(isLogin ? '/register' : '/login', { replace: true });
+                    }}
                     style={{ color: '#007bff', cursor: 'pointer', textDecoration: 'underline' }}
                 >
-          {isLogin ? 'Зарегистрироваться' : 'Войти'}
+            {isLogin ? 'Зарегистрироваться' : 'Войти'}
         </span>
             </p>
         </div>
