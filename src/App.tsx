@@ -3,6 +3,9 @@ import { AuthPage } from './pages/AuthPage';
 import { VideosPage } from './pages/VideosPage';
 import { UploadPage } from './pages/UploadPage';
 import { ClipsPage } from './pages/ClipsPage';
+import { CoachesPage } from './pages/CoachesPage';
+import { CoachDetailPage } from './pages/CoachDetailPage';
+import { OrdersPage } from './pages/OrdersPage';
 import { useEffect, useState } from 'react';
 import { apiClient } from './api/axios';
 
@@ -29,6 +32,8 @@ function PrivateLayout() {
                     <span style={{ fontWeight: 'bold', color: '#007bff', cursor: 'pointer' }} onClick={() => window.location.href = '/videos'}>Padel AI</span>
                     <a href="/videos" style={{ textDecoration: 'none', color: '#333' }}>Мои видео</a>
                     <a href="/upload" style={{ textDecoration: 'none', color: '#333' }}>Загрузить</a>
+                    <a href="/coaches" style={{ textDecoration: 'none', color: '#333' }}>Тренеры</a>
+                    <a href="/orders" style={{ textDecoration: 'none', color: '#333' }}>Заказы</a>
                     <div style={{ marginLeft: 'auto' }}>
                         <button onClick={() => { localStorage.removeItem('token'); delete apiClient.defaults.headers.common['Authorization']; window.location.href = '/login'; }} style={{ padding: '6px 12px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Выйти</button>
                     </div>
@@ -66,6 +71,9 @@ function App() {
                     <Route path="/videos" element={<VideosPage />} />
                     <Route path="/upload" element={<UploadPage />} />
                     <Route path="/videos/:videoId/clips" element={<ClipsPage />} />
+                    <Route path="/coaches" element={<CoachesPage />} />
+                    <Route path="/coaches/:id" element={<CoachDetailPage />} />
+                    <Route path="/orders" element={<OrdersPage />} />
                 </Route>
                 <Route path="/" element={<Navigate to="/videos" replace />} />
                 <Route path="*" element={<Navigate to="/videos" replace />} />
