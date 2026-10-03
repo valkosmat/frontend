@@ -6,6 +6,7 @@ import { ClipsPage } from './pages/ClipsPage';
 import { CoachesPage } from './pages/CoachesPage';
 import { CoachDetailPage } from './pages/CoachDetailPage';
 import { OrdersPage } from './pages/OrdersPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { useEffect, useState } from 'react';
 import { apiClient } from './api/axios';
 
@@ -34,6 +35,7 @@ function PrivateLayout() {
                     <a href="/upload" style={{ textDecoration: 'none', color: '#333' }}>Загрузить</a>
                     <a href="/coaches" style={{ textDecoration: 'none', color: '#333' }}>Тренеры</a>
                     <a href="/orders" style={{ textDecoration: 'none', color: '#333' }}>Заказы</a>
+                    <a href="/notifications" style={{ textDecoration: 'none', color: '#333' }}>Уведомления</a>
                     <div style={{ marginLeft: 'auto' }}>
                         <button onClick={() => { localStorage.removeItem('token'); delete apiClient.defaults.headers.common['Authorization']; window.location.href = '/login'; }} style={{ padding: '6px 12px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Выйти</button>
                     </div>
@@ -74,6 +76,7 @@ function App() {
                     <Route path="/coaches" element={<CoachesPage />} />
                     <Route path="/coaches/:id" element={<CoachDetailPage />} />
                     <Route path="/orders" element={<OrdersPage />} />
+                    <Route path="/notifications" element={<NotificationsPage />} />
                 </Route>
                 <Route path="/" element={<Navigate to="/videos" replace />} />
                 <Route path="*" element={<Navigate to="/videos" replace />} />
