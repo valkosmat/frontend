@@ -7,17 +7,26 @@ import { CoachesPage } from './pages/CoachesPage';
 import { CoachDetailPage } from './pages/CoachDetailPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { CoachDashboardPage } from './pages/CoachDashboardPage';
+import { StudentAnalysisPage } from './pages/StudentAnalysisPage';
 import { useEffect, useState } from 'react';
 import { apiClient } from './api/axios';
 
 function PrivateLayout() {
     const [authed, setAuthed] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [role, setRole] = useState<string | null>(null);
 
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (token) {
             apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                setRole(payload.role);
+            } catch (e) {
+                console.error('Invalid token');
+            }
             setAuthed(true);
         }
         setLoading(false);
@@ -25,6 +34,8 @@ function PrivateLayout() {
 
     if (loading) return <div style={{ textAlign: 'center', padding: '50px' }}>Загрузка...</div>;
     if (!authed) return <Navigate to="/login" replace />;
+
+    const isCoach = role === 'COACH';
 
     return (
         <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -36,8 +47,9 @@ function PrivateLayout() {
                     <a href="/coaches" style={{ textDecoration: 'none', color: '#333' }}>Тренеры</a>
                     <a href="/orders" style={{ textDecoration: 'none', color: '#333' }}>Заказы</a>
                     <a href="/notifications" style={{ textDecoration: 'none', color: '#333' }}>Уведомления</a>
+                    {isCoach && <a href="/coach/dashboard" style={{ textDecoration: 'none', color: '#333' }}>Coach Dashboard</a>}
                     <div style={{ marginLeft: 'auto' }}>
-                        <button onClick={() => { localStorage.removeItem('token'); delete apiClient.defaults.headers.common['Authorization']; window.location.href = '/login'; }} style={{ padding: '6px 12px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Выйти</button>
+                        <button onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('user_id'); delete apiClient.defaults.headers.common['Authorization']; window.location.href = '/login'; }} style={{ padding: '6px 12px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Выйти</button>
                     </div>
                 </nav>
             </header>
@@ -77,6 +89,8 @@ function App() {
                     <Route path="/coaches/:id" element={<CoachDetailPage />} />
                     <Route path="/orders" element={<OrdersPage />} />
                     <Route path="/notifications" element={<NotificationsPage />} />
+                    <Route path="/coach/dashboard" element={<CoachDashboardPage />} />
+                    <Route path="/orders/:id/analysis" element={<StudentAnalysisPage />} />
                 </Route>
                 <Route path="/" element={<Navigate to="/videos" replace />} />
                 <Route path="*" element={<Navigate to="/videos" replace />} />

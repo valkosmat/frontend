@@ -25,6 +25,7 @@ export const AuthPage: React.FC = () => {
 
             if (response.data.token) {
                 localStorage.setItem('token', response.data.token);
+                localStorage.setItem('user_id', String(response.data.user.id));
                 apiClient.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
                 navigate('/videos', { replace: true });
             }

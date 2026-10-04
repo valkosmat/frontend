@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiClient } from '../api/axios';
 
 interface Order {
@@ -44,6 +45,7 @@ export function OrdersPage() {
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
     const [coaches, setCoaches] = useState<Record<number, Coach>>({});
+    const [simulating, setSimulating] = useState<number | null>(null);
 
     useEffect(() => {
         fetchOrders();
@@ -66,6 +68,28 @@ export function OrdersPage() {
             console.error(err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const simulatePayment = async (orderId: number) => {
+        setSimulating(orderId);
+        try {
+            await apiClient.post('/api/v1/webhooks/yookassa-test', {
+                event: 'payment.succeeded',
+                object: {
+                    id: `test-payment-${orderId}`,
+                    status: 'succeeded',
+                    amount: { value: orders.find(o => o.id === orderId)?.amount || 0, currency: 'RUB' },
+                    description: `Test payment for order ${orderId}`,
+                    metadata: { order_id: String(orderId) },
+                },
+            });
+            fetchOrders();
+        } catch (err) {
+            console.error(err);
+            alert('Ошибка симуляции оплаты');
+        } finally {
+            setSimulating(null);
         }
     };
 
@@ -125,20 +149,42 @@ export function OrdersPage() {
                                 </div>
 
                                 {order.status === 'PENDING_PAYMENT' && (
-                                    <button
-                                        style={{
-                                            marginTop: '12px',
-                                            padding: '10px 20px',
-                                            background: '#28a745',
-                                            color: '#fff',
-                                            border: 'none',
-                                            borderRadius: '6px',
-                                            cursor: 'pointer',
-                                            fontWeight: '600',
-                                        }}
-                                    >
-                                        Оплатить
-                                    </button>
+                                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                                        <button
+                                            onClick={() => simulatePayment(order.id)}
+                                            disabled={simulating === order.id}
+                                            style={{
+                                                marginTop: '12px',
+                                                padding: '10px 20px',
+                                                background: simulating === order.id ? '#6c757d' : '#28a745',
+                                                color: '#fff',
+                                                border: 'none',
+                                                borderRadius: '6px',
+                                                cursor: simulating === order.id ? 'not-allowed' : 'pointer',
+                                                fontWeight: '600',
+                                            }}
+                                        >
+                                            {simulating === order.id ? 'Оплата...' : 'Оплатить (тест)'}
+                                        </button>
+                                    </div>
+                                )}
+                                {order.status === 'COMPLETED' && (
+                                    <Link to={`/orders/${order.id}/analysis`} style={{ marginTop: '12px', display: 'inline-block' }}>
+                                        <button
+                                            style={{
+                                                marginTop: '12px',
+                                                padding: '10px 20px',
+                                                background: '#17a2b8',
+                                                color: '#fff',
+                                                border: 'none',
+                                                borderRadius: '6px',
+                                                cursor: 'pointer',
+                                                fontWeight: '600',
+                                            }}
+                                        >
+                                            Посмотреть разбор
+                                        </button>
+                                    </Link>
                                 )}
                             </div>
                         );
