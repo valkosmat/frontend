@@ -70,8 +70,8 @@ export function CoachDetailPage() {
     useEffect(() => {
         apiClient.get('/api/v1/videos')
             .then(res => {
-                const completed = (res.data.videos || []).filter((v: Video) => v.status === 'COMPLETED');
-                setVideos(completed);
+                const available = (res.data.videos || []).filter((v: Video) => v.status === 'COMPLETED' || v.status === 'PENDING');
+                setVideos(available);
             })
             .catch(() => {});
     }, []);
@@ -207,8 +207,8 @@ export function CoachDetailPage() {
                             <h2 style={{ margin: '0 0 20px' }}>Выберите видео для разбора</h2>
                             {videos.length === 0 ? (
                                 <p style={{ color: '#6c757d', textAlign: 'center', padding: '40px' }}>
-                                    У вас нет готовых видео для разбора.<br />
-                                    Сначала <a href="/upload" style={{ color: '#007bff' }}>загрузите видео</a> и дождитесь обработки.
+                                    У вас нет видео для заказа.<br />
+                                    Сначала <a href="/upload" style={{ color: '#007bff' }}>загрузите видео</a> — оно будет доступно для заказа сразу после загрузки.
                                 </p>
                             ) : (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>

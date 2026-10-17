@@ -50,7 +50,7 @@ export function StudentAnalysisPage() {
     useEffect(() => {
         if (!id) return;
 
-        apiClient.get(`/api/v1/orders/${id}`)
+        apiClient.get(`/api/v1/orders/${id}/analysis`)
             .then(res => {
                 const data = res.data;
                 if (data.student_id !== parseInt(localStorage.getItem('user_id') || '0')) {

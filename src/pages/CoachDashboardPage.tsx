@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/axios';
 
+interface VideoClip {
+    id: number;
+    parent_video_id: number;
+    s3_key: string;
+    start_time_seconds: number;
+    end_time_seconds: number;
+    clip_type: string;
+    created_at: string;
+}
+
 interface CoachOrder {
     id: number;
     student_id: number;
@@ -20,7 +30,10 @@ interface CoachOrder {
     student_email: string;
     video_s3_key: string;
     video_duration: number;
+    clips?: VideoClip[];
 }
+
+const bucketUrl = (s3Key: string) => `http://localhost:9000/padel-video-bucket/${s3Key}`;
 
 interface CoachOrdersResponse {
     orders: CoachOrder[];
@@ -59,6 +72,7 @@ export function CoachDashboardPage() {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<'all' | 'paid' | 'processing' | 'completed'>('all');
     const [selectedOrder, setSelectedOrder] = useState<CoachOrder | null>(null);
+    const [detailLoading, setDetailLoading] = useState(false);
     const [analysisText, setAnalysisText] = useState('');
     const [analysisVideoKey, setAnalysisVideoKey] = useState('');
     const [saving, setSaving] = useState(false);
@@ -126,10 +140,21 @@ export function CoachDashboardPage() {
         }
     };
 
-    const openOrder = (order: CoachOrder) => {
+    const openOrder = async (order: CoachOrder) => {
         setSelectedOrder(order);
         setAnalysisText(order.analysis_text || '');
         setAnalysisVideoKey(order.analysis_video_s3_key || '');
+        setDetailLoading(true);
+        try {
+            const res = await apiClient.get(`/api/v1/coach/orders/${order.id}`);
+            setSelectedOrder(res.data);
+            setAnalysisText(res.data.analysis_text || '');
+            setAnalysisVideoKey(res.data.analysis_video_s3_key || '');
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setDetailLoading(false);
+        }
     };
 
     const formatDate = (dateStr: string) => {
@@ -138,6 +163,7 @@ export function CoachDashboardPage() {
     };
 
     const formatDuration = (seconds: number) => {
+        if (!seconds || seconds <= 0) return '—';
         const mins = Math.floor(seconds / 60);
         const secs = seconds % 60;
         return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -190,18 +216,59 @@ export function CoachDashboardPage() {
                         <div>
                             {/* Video Info */}
                             <div style={{ marginBottom: '24px', padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
-                                <h3 style={{ margin: '0 0 12px', fontSize: '16px' }}>Видео студента</h3>
-                                <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                                    <div style={{ width: '120px', height: '68px', background: '#000', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '12px' }}>
-                                        Видео #{selectedOrder.video_id}
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' }}>
+                                    <h3 style={{ margin: 0, fontSize: '16px' }}>Видео студента</h3>
+                                    <span style={{ fontSize: '13px', color: '#6c757d' }}>Длительность: {formatDuration(selectedOrder.video_duration)}</span>
+                                </div>
+                                <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#6c757d' }}>
+                                    {selectedOrder.student_name} · {selectedOrder.student_email}
+                                </p>
+                                {selectedOrder.video_s3_key ? (
+                                    <div style={{ aspectRatio: '16/9', background: '#000', borderRadius: '8px', overflow: 'hidden', maxWidth: '640px' }}>
+                                        <video
+                                            controls
+                                            style={{ width: '100%', height: '100%' }}
+                                            src={bucketUrl(selectedOrder.video_s3_key)}
+                                        >
+                                            Ваш браузер не поддерживает видео.
+                                        </video>
                                     </div>
-                                    <div>
-                                        <p style={{ margin: '0 0 4px', fontWeight: '500' }}>{selectedOrder.student_name}</p>
-                                        <p style={{ margin: 0, fontSize: '13px', color: '#6c757d' }}>{selectedOrder.student_email}</p>
-                                        <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#6c757d' }}>Длительность: {formatDuration(selectedOrder.video_duration)}</p>
+                                ) : (
+                                    <div style={{ padding: '24px', background: '#fff', border: '1px dashed #ced4da', borderRadius: '8px', textAlign: 'center', color: '#6c757d', fontSize: '14px' }}>
+                                        {detailLoading ? 'Загрузка видео...' : 'Видео недоступно'}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Clips */}
+                            {selectedOrder.clips && selectedOrder.clips.length > 0 && (
+                                <div style={{ marginBottom: '24px', padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                                    <h3 style={{ margin: '0 0 12px', fontSize: '16px' }}>Нарезанные клипы ({selectedOrder.clips.length})</h3>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px' }}>
+                                        {selectedOrder.clips.map(clip => (
+                                            <div key={clip.id} style={{ background: '#fff', border: '1px solid #dee2e6', borderRadius: '8px', overflow: 'hidden' }}>
+                                                <video
+                                                    controls
+                                                    src={bucketUrl(clip.s3_key)}
+                                                    style={{ width: '100%', height: '150px', background: '#000' }}
+                                                />
+                                                <div style={{ padding: '10px 12px' }}>
+                                                    <div style={{ fontWeight: '600', fontSize: '14px' }}>Клип #{clip.id}</div>
+                                                    <div style={{ fontSize: '12px', color: '#6c757d', marginTop: '4px' }}>
+                                                        {formatDuration(clip.start_time_seconds)} — {formatDuration(clip.end_time_seconds)}
+                                                        {' '}({clip.end_time_seconds - clip.start_time_seconds} сек)
+                                                    </div>
+                                                    {clip.clip_type && (
+                                                        <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', background: '#e9ecef', borderRadius: '4px', fontSize: '11px', textTransform: 'uppercase' }}>
+                                                            {clip.clip_type}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
-                            </div>
+                            )}
 
                             {/* Status */}
                             <div style={{ marginBottom: '24px', padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
