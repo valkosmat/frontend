@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/axios';
+import { ClipComments } from '../components/ClipComments';
 
 interface VideoClip {
     id: number;
@@ -263,6 +264,7 @@ export function CoachDashboardPage() {
                                                             {clip.clip_type}
                                                         </span>
                                                     )}
+                                                    <ClipComments orderId={selectedOrder.id} clipId={clip.id} editable />
                                                 </div>
                                             </div>
                                         ))}

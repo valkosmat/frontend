@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { apiClient } from '../api/axios';
+import { ClipComments } from '../components/ClipComments';
+
+interface VideoClip {
+    id: number;
+    parent_video_id: number;
+    s3_key: string;
+    start_time_seconds: number;
+    end_time_seconds: number;
+    clip_type: string;
+    created_at: string;
+}
 
 interface AnalysisOrder {
     id: number;
@@ -19,6 +30,7 @@ interface AnalysisOrder {
     coach_name: string;
     video_s3_key: string;
     video_duration: number;
+    clips?: VideoClip[];
 }
 
 const statusLabels: Record<string, string> = {
@@ -205,6 +217,31 @@ export function StudentAnalysisPage() {
                                 >
                                     Ваш браузер не поддерживает видео.
                                 </video>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Clips with per-clip comments */}
+                    {order.clips && order.clips.length > 0 && (
+                        <div style={{ marginBottom: '32px' }}>
+                            <h2 style={{ margin: '0 0 16px', fontSize: '20px' }}>Разобранные моменты ({order.clips.length})</h2>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                                {order.clips.map(clip => (
+                                    <div key={clip.id} style={{ background: '#fff', border: '1px solid #dee2e6', borderRadius: '8px', overflow: 'hidden' }}>
+                                        <video
+                                            controls
+                                            src={`http://localhost:9000/padel-video-bucket/${clip.s3_key}`}
+                                            style={{ width: '100%', height: '160px', background: '#000' }}
+                                        />
+                                        <div style={{ padding: '12px' }}>
+                                            <div style={{ fontWeight: '600', fontSize: '14px' }}>Момент #{clip.id}</div>
+                                            <div style={{ fontSize: '12px', color: '#6c757d', marginTop: '4px' }}>
+                                                {formatDuration(clip.start_time_seconds)} — {formatDuration(clip.end_time_seconds)}
+                                            </div>
+                                            <ClipComments orderId={order.id} clipId={clip.id} />
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     )}
