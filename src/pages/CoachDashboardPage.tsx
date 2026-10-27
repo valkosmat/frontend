@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/axios';
 import { ClipComments } from '../components/ClipComments';
@@ -78,6 +78,7 @@ export function CoachDashboardPage() {
     const [analysisVideoKey, setAnalysisVideoKey] = useState('');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const clipVideoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
 
     useEffect(() => {
         fetchOrders();
@@ -228,6 +229,7 @@ export function CoachDashboardPage() {
                                     <div style={{ aspectRatio: '16/9', background: '#000', borderRadius: '8px', overflow: 'hidden', maxWidth: '640px' }}>
                                         <video
                                             controls
+                                            crossOrigin="anonymous"
                                             style={{ width: '100%', height: '100%' }}
                                             src={bucketUrl(selectedOrder.video_s3_key)}
                                         >
@@ -250,6 +252,8 @@ export function CoachDashboardPage() {
                                             <div key={clip.id} style={{ background: '#fff', border: '1px solid #dee2e6', borderRadius: '8px', overflow: 'hidden' }}>
                                                 <video
                                                     controls
+                                                    crossOrigin="anonymous"
+                                                    ref={el => { clipVideoRefs.current[clip.id] = el; }}
                                                     src={bucketUrl(clip.s3_key)}
                                                     style={{ width: '100%', height: '150px', background: '#000' }}
                                                 />
@@ -264,7 +268,13 @@ export function CoachDashboardPage() {
                                                             {clip.clip_type}
                                                         </span>
                                                     )}
-                                                    <ClipComments orderId={selectedOrder.id} clipId={clip.id} editable />
+                                                    <ClipComments
+                                                        orderId={selectedOrder.id}
+                                                        clipId={clip.id}
+                                                        editable
+                                                        clipSrc={bucketUrl(clip.s3_key)}
+                                                        getVideo={() => clipVideoRefs.current[clip.id] ?? null}
+                                                    />
                                                 </div>
                                             </div>
                                         ))}

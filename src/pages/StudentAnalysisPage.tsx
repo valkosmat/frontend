@@ -157,6 +157,7 @@ export function StudentAnalysisPage() {
                         }}>
                             <video 
                                 controls 
+                                crossOrigin="anonymous"
                                 style={{ width: '100%', height: '100%' }}
                                 src={`http://localhost:9000/padel-video-bucket/${order.video_s3_key}`}
                                 poster=""
@@ -212,6 +213,7 @@ export function StudentAnalysisPage() {
                             }}>
                                 <video 
                                     controls 
+                                    crossOrigin="anonymous"
                                     style={{ width: '100%', height: '100%' }}
                                     src={`http://localhost:9000/padel-video-bucket/${order.analysis_video_s3_key}`}
                                 >
@@ -230,6 +232,7 @@ export function StudentAnalysisPage() {
                                     <div key={clip.id} style={{ background: '#fff', border: '1px solid #dee2e6', borderRadius: '8px', overflow: 'hidden' }}>
                                         <video
                                             controls
+                                            crossOrigin="anonymous"
                                             src={`http://localhost:9000/padel-video-bucket/${clip.s3_key}`}
                                             style={{ width: '100%', height: '160px', background: '#000' }}
                                         />
@@ -238,7 +241,7 @@ export function StudentAnalysisPage() {
                                             <div style={{ fontSize: '12px', color: '#6c757d', marginTop: '4px' }}>
                                                 {formatDuration(clip.start_time_seconds)} — {formatDuration(clip.end_time_seconds)}
                                             </div>
-                                            <ClipComments orderId={order.id} clipId={clip.id} />
+                                            <ClipComments orderId={order.id} clipId={clip.id} clipSrc={`http://localhost:9000/padel-video-bucket/${clip.s3_key}`} />
                                         </div>
                                     </div>
                                 ))}
