@@ -37,7 +37,6 @@ export function CoachesPage() {
         limit: 10,
         offset: 0,
     });
-    const [totalPages, setTotalPages] = useState(1);
     const navigate = useNavigate();
 
     const fetchCoaches = async () => {

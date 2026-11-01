@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { apiClient } from '../api/axios';
 
 interface Clip {
@@ -14,7 +14,6 @@ interface Clip {
 
 export const ClipsPage: React.FC = () => {
     const { videoId } = useParams<{ videoId: string }>();
-    const navigate = useNavigate();
     const [clips, setClips] = useState<Clip[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');

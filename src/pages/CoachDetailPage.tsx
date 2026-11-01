@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../api/axios';
+import { getApiError } from '../api/errors';
 
 interface Coach {
     user_id: number;
@@ -23,26 +24,10 @@ interface Video {
     created_at: string;
 }
 
-interface OrderResponse {
-    order: {
-        id: number;
-        student_id: number;
-        coach_id: number;
-        video_id: number;
-        status: string;
-        amount: number;
-        payment_provider: string;
-        created_at: string;
-        updated_at: string;
-    };
-    payment_url: string;
-}
-
 export function CoachDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
     const videoIdFromQuery = searchParams.get('video_id');
-    const navigate = useNavigate();
     const [coach, setCoach] = useState<Coach | null>(null);
     const [videos, setVideos] = useState<Video[]>([]);
     const [loading, setLoading] = useState(true);
@@ -87,8 +72,8 @@ export function CoachDetailPage() {
             setPaymentUrl(res.data.payment_url);
             setShowVideoSelect(false);
         } catch (err) {
-            console.error(err);
-            alert('Ошибка создания заказа: ' + (err.response?.data?.error || 'Unknown error'));
+            const info = getApiError(err);
+            alert('Ошибка создания заказа: ' + (info.message || info.code || 'Unknown error'));
         } finally {
             setCreatingOrder(false);
         }

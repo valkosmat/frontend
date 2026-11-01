@@ -12,11 +12,6 @@ interface Notification {
     created_at: string;
 }
 
-interface NotificationsResponse {
-    notifications: Notification[];
-    unread_count: number;
-}
-
 const typeIcons: Record<string, string> = {
     order_created: '📝',
     order_paid: '💰',

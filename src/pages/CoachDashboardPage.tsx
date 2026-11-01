@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/axios';
 import { ClipComments } from '../components/ClipComments';
 
@@ -36,10 +35,6 @@ interface CoachOrder {
 
 const bucketUrl = (s3Key: string) => `http://localhost:9000/padel-video-bucket/${s3Key}`;
 
-interface CoachOrdersResponse {
-    orders: CoachOrder[];
-}
-
 const statusLabels: Record<string, string> = {
     'DRAFT': 'Черновик',
     'PENDING_PAYMENT': 'Ожидает оплату',
@@ -68,7 +63,6 @@ const allowedTransitions: Record<string, string[]> = {
 };
 
 export function CoachDashboardPage() {
-    const navigate = useNavigate();
     const [orders, setOrders] = useState<CoachOrder[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<'all' | 'paid' | 'processing' | 'completed'>('all');
