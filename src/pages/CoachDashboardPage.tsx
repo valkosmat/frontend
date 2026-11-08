@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '../api/axios';
+import { s3PublicUrl } from '../config';
 import { ClipComments } from '../components/ClipComments';
 
 interface VideoClip {
@@ -33,7 +34,7 @@ interface CoachOrder {
     clips?: VideoClip[];
 }
 
-const bucketUrl = (s3Key: string) => `http://localhost:9000/padel-video-bucket/${s3Key}`;
+const bucketUrl = (s3Key: string) => s3PublicUrl(s3Key);
 
 const statusLabels: Record<string, string> = {
     'DRAFT': 'Черновик',

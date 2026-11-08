@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { apiClient } from '../api/axios';
+import { s3PublicUrl } from '../config';
 
 interface Clip {
     id: number;
@@ -42,7 +43,7 @@ export const ClipsPage: React.FC = () => {
         return `${m}:${s.toString().padStart(2, '0')}`;
     };
 
-    const clipUrl = (s3Key: string) => `http://localhost:9000/padel-video-bucket/${s3Key}`;
+    const clipUrl = (s3Key: string) => s3PublicUrl(s3Key);
 
     if (loading) return <div style={{ textAlign: 'center', padding: '50px' }}>Загрузка клипов...</div>;
 
